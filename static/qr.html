@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine QR labels</title>
+<style>
+body{margin:0;padding:24px;font-family:Inter,system-ui,sans-serif;color:#121619}
+.wrap{display:flex;flex-wrap:wrap;gap:24px}
+.label{border:1px dashed #888;border-radius:12px;padding:16px;width:220px;display:flex;flex-direction:column;align-items:center;gap:8px;break-inside:avoid}
+.label b{font-size:20px}
+.label span{font-size:12px;color:#555}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0E7C6B;color:#fff;font-size:15px;margin-bottom:20px}
+@media print{button{display:none}}
+</style>
+</head>
+<body>
+<button onclick="window.print()">Print labels</button>
+<div class="wrap" id="labels">Loading…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// Each QR holds a link to this app's service page, so any phone camera opens it directly.
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  const base = location.origin + '/#/service/';
+  const box = document.getElementById('labels');
+  box.innerHTML = '';
+  Object.keys(cfg.machines).forEach(id => {
+    const qr = qrcode(0, 'M');
+    qr.addData(base + encodeURIComponent(id));
+    qr.make();
+    const div = document.createElement('div');
+    div.className = 'label';
+    div.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+    const name = document.createElement('b'); name.textContent = id;
+    const hint = document.createElement('span'); hint.textContent = 'Scan for service history';
+    div.append(name, hint);
+    box.append(div);
+  });
+}).catch(e => { document.getElementById('labels').textContent = 'Could not load machines: ' + e; });
+</script>
+</body>
+</html>

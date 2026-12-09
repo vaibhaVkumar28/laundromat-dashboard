@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: laundromat-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # one worker only: the MQTT subscriber and simulator run inside the app process
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SIMULATE
+        value: "1"
+      - key: MQTT_HOST
+        sync: false
+      - key: MQTT_USER
+        sync: false
+      - key: MQTT_PASS
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: INGEST_KEY
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: DATABASE_URL
+        sync: false
